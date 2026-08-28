@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ملخص انتقال الحرارة والكتلة — نظري ومسائل</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/cairo@latest/arabic-700-normal.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/cairo@latest/arabic-600-normal.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/ibm-plex-sans-arabic@latest/arabic-400-normal.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/ibm-plex-sans-arabic@latest/arabic-500-normal.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/ibm-plex-sans-arabic@latest/arabic-700-normal.css">
+<style>
+:root{
+  --bg:#f4f6fb; --card:#ffffff; --ink:#1c2333; --muted:#5c677d;
+  --brand:#0f4c81; --brand2:#1668a5; --accent:#f39c12; --ok:#1f9d55; --bad:#d64545;
+  --line:#e3e8f2;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.9}
+h1,h2,h3,h4{font-family:'Cairo',sans-serif}
+
+/* ===== Header ===== */
+.hero{
+  background:linear-gradient(135deg,#0b2e52 0%,#0f4c81 55%,#1273b8 100%);
+  color:#fff;padding:38px 20px 30px;position:relative;overflow:hidden;
+}
+.hero::after{content:"";position:absolute;inset:0;
+  background:radial-gradient(circle at 85% 20%, rgba(255,255,255,.12), transparent 45%),
+             radial-gradient(circle at 10% 90%, rgba(243,156,18,.18), transparent 40%);}
+.hero-inner{max-width:1150px;margin:auto;position:relative;z-index:2}
+.hero h1{font-size:clamp(1.5rem,3.4vw,2.3rem);margin-bottom:8px}
+.hero p{opacity:.92;font-size:1rem;max-width:820px}
+.hero .badges{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.badge{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);
+  padding:6px 14px;border-radius:99px;font-size:.85rem}
+
+/* ===== Layout ===== */
+.wrap{max-width:1250px;margin:auto;display:grid;grid-template-columns:280px 1fr;gap:22px;padding:24px 16px 80px}
+@media(max-width:920px){.wrap{grid-template-columns:1fr}}
+
+/* ===== Sidebar ===== */
+.side{position:sticky;top:14px;align-self:start}
+@media(max-width:920px){.side{position:static}}
+.side .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 4px 18px rgba(15,40,80,.06)}
+.side h3{font-size:1rem;color:var(--brand);margin-bottom:10px;padding:0 6px}
+.nav-btn{
+  display:flex;align-items:center;gap:10px;width:100%;text-align:right;
+  background:transparent;border:none;cursor:pointer;padding:10px 12px;border-radius:11px;
+  font-family:inherit;font-size:.92rem;color:var(--ink);transition:.18s;border:1px solid transparent;
+}
+.nav-btn:hover{background:#eef3fb}
+.nav-btn.active{background:linear-gradient(135deg,#0f4c81,#1668a5);color:#fff;box-shadow:0 5px 14px rgba(15,76,129,.3)}
+.nav-btn .num{min-width:28px;height:28px;border-radius:9px;display:grid;place-items:center;
+  background:#eaf0f8;color:var(--brand);font-weight:700;font-size:.82rem;flex:none}
+.nav-btn.active .num{background:rgba(255,255,255,.22);color:#fff}
+.score-pill{margin-right:auto;font-size:.72rem;background:#eaf7ef;color:var(--ok);
+  padding:2px 8px;border-radius:99px;font-weight:700}
+.nav-btn.active .score-pill{background:rgba(255,255,255,.2);color:#fff}
+
+/* ===== Main ===== */
+.main{min-width:0}
+.section-head{
+  background:var(--card);border:1px solid var(--line);border-radius:18px;
+  padding:22px 24px;margin-bottom:18px;box-shadow:0 4px 18px rgba(15,40,80,.06);
+  border-inline-start:6px solid var(--brand);
+}
+.section-head .lec-en{color:var(--muted);font-size:.9rem}
+.section-head h2{color:var(--brand);font-size:1.45rem;margin:2px 0 8px}
+.section-head .tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.tag{font-size:.78rem;background:#eef3fb;color:var(--brand);padding:4px 12px;border-radius:99px;border:1px solid #d9e5f4}
+
+.block-title{display:flex;align-items:center;gap:10px;margin:30px 0 14px;font-size:1.2rem;color:var(--brand)}
+.block-title .chip{background:var(--brand);color:#fff;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:1rem}
+
+/* ===== Theory cards ===== */
+.theory{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;
+  box-shadow:0 4px 16px rgba(15,40,80,.05);margin-bottom:14px}
+.theory-head{padding:14px 18px;background:linear-gradient(to left,#f7faff,#fff);border-bottom:1px dashed var(--line);
+  font-family:'Cairo';font-weight:700;color:#123a5e;display:flex;gap:10px;align-items:center}
+.theory-head .dot{width:10px;height:10px;border-radius:50%;background:var(--accent);flex:none}
+.theory-body{padding:16px 20px}
+.en{direction:ltr;text-align:left;background:#f5f8fd;border:1px solid #e2ebf7;border-radius:10px;
+  padding:10px 14px;font-size:.9rem;color:#28415f;margin-bottom:10px}
+.ar{font-size:.98rem}
+.ar b,.en b{color:var(--brand2)}
+.formula{
+  direction:ltr;text-align:center;background:#0f2b46;color:#8fd6ff;font-family:Consolas,'Courier New',monospace;
+  padding:10px 14px;border-radius:10px;margin:10px 0;font-size:1rem;overflow-x:auto;
+}
+.keylist{margin:6px 22px 4px;font-size:.95rem}
+.keylist li{margin-bottom:4px}
+.tip{
+  background:#fff8e8;border:1px solid #f6dfae;border-inline-start:5px solid var(--accent);
+  border-radius:12px;padding:12px 16px;margin-top:12px;font-size:.92rem;
+}
+.tip b{color:#9a6206}
+table.mini{width:100%;border-collapse:collapse;margin:10px 0;font-size:.88rem}
+table.mini th,table.mini td{border:1px solid var(--line);padding:6px 10px;text-align:center}
+table.mini th{background:#eef3fb;color:var(--brand)}
+
+/* ===== Quiz ===== */
+.quiz-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;
+  background:#eef3fb;border:1px solid #d9e5f4;border-radius:14px;padding:12px 18px;margin-bottom:16px}
+.quiz-bar .score{font-weight:700;color:var(--brand)}
+.btn{font-family:inherit;cursor:pointer;border:none;border-radius:10px;padding:8px 18px;font-size:.9rem;font-weight:700;transition:.2s}
+.btn.ghost{background:#fff;border:1px solid var(--line);color:var(--brand)}
+.btn.ghost:hover{background:#eef3fb}
+.btn.solid{background:var(--brand);color:#fff}
+.btn.solid:hover{background:var(--brand2)}
+
+.q-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin-bottom:14px;
+  box-shadow:0 3px 14px rgba(15,40,80,.05)}
+.q-text{font-weight:700;font-size:1.02rem;margin-bottom:12px;display:flex;gap:10px}
+.q-num{flex:none;background:var(--brand);color:#fff;border-radius:9px;min-width:30px;height:30px;display:grid;place-items:center;font-size:.85rem}
+.opts{display:grid;gap:8px}
+.opt{
+  display:flex;gap:10px;align-items:flex-start;padding:10px 14px;border:1.6px solid var(--line);
+  border-radius:11px;cursor:pointer;font-size:.95rem;transition:.15s;background:#fff;text-align:right;
+}
+.opt:hover{border-color:var(--brand2);background:#f6faff}
+.opt .letter{flex:none;width:26px;height:26px;border-radius:50%;background:#eef3fb;color:var(--brand);
+  display:grid;place-items:center;font-weight:700;font-size:.8rem}
+.opt.correct{background:#e8f7ee;border-color:var(--ok);color:#135c33;font-weight:700}
+.opt.correct .letter{background:var(--ok);color:#fff}
+.opt.wrong{background:#fdecec;border-color:var(--bad);color:#8c1d1d}
+.opt.wrong .letter{background:var(--bad);color:#fff}
+.opt.disabled{pointer-events:none}
+.opt.dim{opacity:.55}
+.explain{display:none;margin-top:12px;background:#f0f7ff;border:1px solid #cfe3f7;border-inline-start:5px solid var(--brand2);
+  border-radius:10px;padding:10px 14px;font-size:.92rem}
+.explain.show{display:block;animation:fadeIn .3s}
+.explain b{color:var(--brand)}
+@keyframes fadeIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+
+footer{max-width:1150px;margin:auto;text-align:center;color:var(--muted);font-size:.85rem;padding:20px}
+.top-btn{position:fixed;bottom:22px;inset-inline-start:22px;z-index:50;background:var(--brand);color:#fff;
+  border:none;width:46px;height:46px;border-radius:50%;font-size:1.2rem;cursor:pointer;box-shadow:0 6px 18px rgba(15,76,129,.35)}
+@media(max-width:600px){.hero{padding:26px 14px}.q-text{font-size:.95rem}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <h1>📘 مراجعة امتحان: انتقال الحرارة والكتلة (1)</h1>
+    <p>ملخص مرتّب حسب المحاضرات: <b>النظري بالإنجليزي + شرح بالعربي</b>، وبعده <b>أسئلة الاختيار من متعدد (ضع دائرة)</b> المتوقعة من كل محاضرة — اضغط على أي خيار وستظهر لك الإجابة الصحيحة مع التفسير فورًا.</p>
+    <div class="badges">
+      <span class="badge">📚 9 محاضرات</span>
+      <span class="badge">📝 +130 سؤال اختيار من متعدد</span>
+      <span class="badge">🌐 شرح عربي مبسّط</span>
+      <span class="badge">🎯 مناسب لامتحان 25 سؤال نظري</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <aside class="side">
+    <div class="card">
+      <h3>🗂️ المحاضرات</h3>
+      <nav id="nav"></nav>
+    </div>
+  </aside>
+  <main class="main" id="main"></main>
+</div>
+
+<button class="top-btn" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="أعلى الصفحة">↑</button>
+<footer>إعداد للمراجعة — د. أبوبكر محمد علي | جامعة السودان للعلوم والتكنولوجيا — بالتوفيق في الامتحان 🌟</footer>
+
+<script>
+/* ============================================================
+   بيانات المقرر: كل محاضرة = نظري + أسئلة
+   ============================================================ */
+const COURSE=[
+/* ---------------- المحاضرة 1 ---------------- */
+{
+title:"الأساسيات وآليات انتقال الحرارة",
+en:"Lecture 1 — Basics & Mechanisms of Heat Transfer",
+tags:["تعريف الحرارة","التوصيل","الحمل","الإشعاع","قوانين فورييه ونيوتن وستيفان-بولتزمان"],
+theory:[
+{t:"تعريف انتقال الحرارة",
+ en:"Heat is a form of energy transferred from one system to another as a result of a <b>temperature difference</b>. Transfer is always from the higher-temperature medium to the lower one, and stops at thermal equilibrium.",
+ ar:"الحرارة طاقة في حالة انتقال، سببها الوحيد هو <b>فرق درجات الحرارة</b>. تنتقل دائمًا من الجسم الأسخن إلى الأبرد، وتتوقف نهائيًا عند تساوي الدرجتين (الاتزان الحراري). بدون فرق حرارة لا يوجد انتقال حرارة إطلاقًا."},
+{t:"الأنماط الثلاثة لانتقال الحرارة",
+ en:"<b>Conduction</b>: energy transfer between adjacent molecules by collisions, lattice vibrations and free electrons.<br><b>Convection</b>: energy transfer between a solid surface and an adjacent moving fluid (conduction + bulk fluid motion).<br><b>Radiation</b>: energy emitted as electromagnetic waves (photons); needs <b>no medium</b>.",
+ ar:"<b>التوصيل:</b> يحدث بالتصادمات والاهتزازات بين الجزيئات المتجاورة (سائد في الصلب). <b>الحمل:</b> يحتاج مائعًا متحركًا بجوار سطح، وهو مزيج من توصيل + حركة المائع. <b>الإشعاع:</b> موجات كهرومغناطيسية تنتقل حتى في الفراغ بسرعة الضوء — لذلك تصل حرارة الشمس للأرض.",
+ tip:"كل الأنماط الثلاثة تشترط وجود فرق في درجة الحرارة، لكن الإشعاع وحده لا يحتاج وسطًا ماديًا."},
+{t:"آلية التوصيل في المواد المختلفة",
+ en:"In <b>gases & liquids</b>: molecular collisions and diffusion during random motion.<br>In <b>solids</b>: lattice vibrations + energy transport by free electrons.",
+ ar:"في الغازات والسوائل: تصادم وانتشار الجزيئات. في المواد الصلبة: اهتزاز الشبكة البلورية + حركة الإلكترونات الحرة — ولهذا المعادن موصلة ممتازة لأن إلكتروناتها الحرة كثيرة.",
+ tip:"ترتيب الموصلية عمومًا: k<sub>solid</sub> &gt; k<sub>liquid</sub> &gt; k<sub>gas</sub>"},
+{t:"قانون فورييه للتوصيل",
+ en:"The rate of heat conduction is proportional to the area and the temperature gradient.<br>q = −k·A·(dT/dx). The negative sign ensures heat flows in the direction of decreasing temperature.",
+ ar:"كمية الحرارة الموصَّلة تتناسب طرديًا مع المساحة A ومع انحدار درجة الحرارة، وعكسيًا مع السُمك. الإشارة السالبة لأن الحرارة تسير في اتجاه <b>انخفاض</b> الحرارة.",
+ f:"q = −k · A · (dT/dx)   [W]"},
+{t:"الموصلية الحرارية ك (Thermal Conductivity)",
+ en:"k [W/m·K]: a measure of the ability of a material to conduct heat. High in pure metals and crystals, low in gases and insulators. For gases: k ∝ √T; for most metals k decreases with T; for non-metals k increases with T.",
+ ar:"هي قدرة المادة على نقل الحرارة. المعادن النقية والبلورات أعلى قيمة، والغازات والعوازل أقلها. الغازات تزداد موصليتها مع الجذر التربيعي لدرجة الحرارة، أما معظم المعادن فتنخفض موصليتها بارتفاع الحرارة.",
+ tip:"الجدار: q = k·A·(T₁−T₂)/L — يتناسب طرديًا مع k وA وفرق الحرارة، وعكسيًا مع السُمك L."},
+{t:"الانتشارية الحرارية α (Thermal Diffusivity)",
+ en:"α = k/(ρ·c<sub>p</sub>) [m²/s]. It is the ratio of heat conducted to heat stored. Large α → heat propagates fast into the medium.",
+ ar:"نسبة الحرارة الموصَّلة إلى الحرارة المخزَّنة. كلما كانت أكبر، انتشرت الحرارة داخل المادة <b>أسرع</b>. قيمة صغيرة تعني أن المادة تمتص الحرارة بدلًا من تمريرها.",
+ f:"α = k / (ρ · c_p)   [m²/s]"},
+{t:"الحمل الحراري وأنواعه",
+ en:"Convection = conduction + fluid motion. <b>Forced</b>: fluid moved by fan/pump/wind. <b>Natural (free)</b>: motion by buoyancy from density differences. Also boiling & condensation (phase change).",
+ ar:"الحمل القسري: المائع يُدفع بمروحة أو مضخة. الحمل الطبيعي: الحركة تنشأ ذاتيًا بسبب فرق الكثافة (الطافي). أسرع حركة للمائع = حمل أقوى.",
+ tip:"قيم h التقريبية: حمل طبيعي للغازات 2–25، قسري للسوائل حتى 20,000، غليان/تكثيف 2,500–100,000 و/م².ك"},
+{t:"قانون نيوتن للتبريد",
+ en:"q = h·A<sub>s</sub>·(T<sub>s</sub> − T<sub>∞</sub>) for cooling. h is the convection coefficient [W/m²·K]; it is <b>not</b> a fluid property — it depends on geometry, flow nature, fluid properties and velocity.",
+ ar:"كمية الحرارة بالحمل تساوي معامل الحمل × المساحة × فرق الحرارة بين السطح والمائع. <b>انتبه:</b> h ليست خاصية للمائع بل تُقاس تجريبيًا وتتغير مع الشكل الهندسي وسرعة المائع.",
+ f:"q = h · A_s · (T_s − T_∞)"},
+{t:"الإشعاع وقانون ستيفان-بولتزمان",
+ en:"All bodies above 0 K emit radiation. Blackbody maximum emission: E<sub>b</sub> = σ·T⁴, σ = 5.67×10⁻⁸ W/m²·K⁴. Real surfaces: E = ε·σ·T⁴ with 0 ≤ ε ≤ 1.",
+ ar:"أي جسم فوق الصفر المطلق يشع طاقة. الجسم الأسود هو الباعث المثالي الأعظم، وقدرته الإشعاعية تتناسب مع القوة الرابعة لدرجة الحرارة المطلقة. الأجسام الحقيقية تشع أقل منه بمعامل هو <b>الانبعاثية ε</b>.",
+ f:"E = ε · σ · T_s⁴      σ = 5.67×10⁻⁸ W/m²·K⁴"},
+{t:"قانون كيرشوف والخواص الإشعاعية",
+ en:"Kirchhoff's law: emissivity = absorptivity (ε = α) at a given temperature and wavelength. A blackbody absorbs all incident radiation (α = 1).",
+ ar:"الانبعاثية تساوي الامتصاصية عند نفس درجة الحرارة والطول الموجي. الجسم الأسود يمتص كل الإشعاع الساقط عليه، لذا ε = α = 1 له.",
+ tip:"α + ρ + τ = 1 (امتصاص + انعكاس + نفاذ). للأجسام المعتمة τ = 0 فيصبح α + ρ = 1."},
+{t:"انتقال الحرارة المتزامن",
+ en:"Opaque solids: conduction only. Still fluid: conduction + radiation. Flowing fluid: convection + radiation. Vacuum: radiation only.",
+ ar:"الصلب المعتم يوصل فقط؛ المائع الساكن يوصِل ويشع؛ المائع المتحرك يحمل ويشع؛ الفراغ لا ينتقل فيه إلا الإشعاع.",
+ f:"q_total = q_conv + q_rad   (surface exposed to fluid & walls)"},
+{t:"حفظ الطاقة لحجم التحكم",
+ en:"Ė<sub>in</sub> + Ė<sub>gen</sub> − Ė<sub>out</sub> = Ė<sub>st</sub>. At steady state Ė<sub>st</sub> = 0. Electrical generation: Ė<sub>gen</sub> = I²R<sub>e</sub>.",
+ ar:"الطاقة الداخلة + المولَّدة − الخارجة = المخزَّنة. في الحالة المستقرة لا تخزين (الطرف الأيمن صفر). التسخين الكهربائي يولّد حرارة بمعدل I²R.",
+ f:"Ė_in + Ė_gen − Ė_out = Ė_st"}
+],
+quiz:[
+{q:"القوة المحركة الأساسية لانتقال الحرارة هي:",o:["فرق الضغط","فرق درجة الحرارة","فرق الكثافة","فرق السرعة"],a:1,exp:"كل أنماط انتقال الحرارة (توصيل، حمل، إشعاع) تتطلب وجود فرق في درجة الحرارة."},
+{q:"النمط الذي لا يحتاج وسطًا ماديًا للانتقال هو:",o:["التوصيل","الحمل القسري","الإشعاع","الحمل الطبيعي"],a:2,exp:"الإشعاع ينتقل بالموجات الكهرومغناطيسية حتى في الفراغ، ولهذا تصل حرارة الشمس للأرض."},
+{q:"آلية التوصيل الأساسية في المواد الصلبة هي:",o:["تصادم الجزيئات فقط","اهتزاز الشبكة البلورية والإلكترونات الحرة","حركة المائع الكلية","الموجات الصوتية"],a:1,exp:"في الصلب: اهتزازات الشبكة + الإلكترونات الحرة، ولهذا المعادن موصلات ممتازة."},
+{q:"ينص قانون فورييه للتوصيل على أن:",o:["q = hA(T<sub>s</sub>−T<sub>∞</sub>)","q = εσAT⁴","q = −kA(dT/dx)","q = ṁc<sub>p</sub>ΔT"],a:2,exp:"قانون فورييه: معدل التوصيل يتناسب مع المساحة وانحدار الحرارة، والإشارة السالبة تدل على اتجاه انخفاض الحرارة."},
+{q:"وحدة قياس الموصلية الحرارية k هي:",o:["W/m²·K","W/m·K","m²/s","J/kg·K"],a:1,exp:"k تقاس بالواط لكل متر لكل كلفن. أما m²/s فهي وحدة الانتشارية α، وW/m²·K لوحدة h."},
+{q:"أعلى المواد في الموصلية الحرارية عند درجة حرارة الغرفة:",o:["الغازات","العوازل","البلورات والمعادن النقية","السوائل"],a:2,exp:"المعادن النقية (كالنحاس والفضة) والبلورات أعلى قيمة، والغازات والعوازل أقلها."},
+{q:"الانتشارية الحرارية α تساوي:",o:["k·ρ·c<sub>p</sub>","k/(ρ·c<sub>p</sub>)","ρ·c<sub>p</sub>/k","h·L/k"],a:1,exp:"α = k/(ρc<sub>p</sub>) وتقاس بـ m²/s، وهي مقياس سرعة انتشار الحرارة داخل المادة."},
+{q:"كلما زادت الانتشارية الحرارية لمادة فإن الحرارة:",o:["تُخزَّن فيها أكثر","تنتشر فيها أسرع","لا تتأثر","تنعكس عنها"],a:1,exp:"قيمة α كبيرة تعني سرعة أعلى لتغلغل الحرارة؛ القيمة الصغيرة تعني امتصاص وتخزين الحرارة."},
+{q:"قانون نيوتن للتبريد يُستخدم لحساب انتقال الحرارة بـ:",o:["التوصيل","الحمل","الإشعاع","الغليان فقط"],a:1,exp:"q = hA(T<sub>s</sub>−T<sub>∞</sub>) هو قانون نيوتن للتبريد الخاص بالحمل."},
+{q:"معامل الحمل h هو:",o:["خاصية ثابتة للمائع","خاصية للمادة الصلبة","معامل يُحدَّد تجريبيًا ويعتمد على الهندسة والسرعة وخواص المائع","ثابت عالمي"],a:2,exp:"h ليست خاصية للمائع؛ تتغير مع شكل السطح ونوع الحركة وخواص المائع وسرعته."},
+{q:"الحمل الذي تحدث فيه حركة المائع بسبب فرق الكثافة الناتج عن الحرارة هو:",o:["الحمل القسري","الحمل الطبيعي (الحر)","التوصيل","الغليان"],a:1,exp:"في الحمل الطبيعي الحركة تنشأ ذاتيًا بقوى الطفو؛ القسري يحتاج مروحة أو مضخة."},
+{q:"مدى قيم معامل الحمل لغليان وتكثيف البخار تقريبًا:",o:["2–25 W/m²·K","50–1000","250–2500","2500–100000"],a:3,exp:"التحول الطوري (غليان/تكثيف) يعطي أعلى قيم h: من 2500 حتى 100,000 و/م².ك."},
+{q:"ثابت ستيفان-بولتزمان يساوي:",o:["5.67×10⁻⁸ W/m²·K⁴","1.38×10⁻²³","9.81","0.082"],a:0,exp:"σ = 5.67×10⁻⁸ و/م²·ك⁴، ويظهر في قانون الإشعاع E = εσT⁴."},
+{q:"قدرة الجسم الأسود الإشعاعية تتناسب مع:",o:["T","T²","T³","T⁴"],a:3,exp:"E<sub>b</sub> = σT⁴ — القوة الرابعة لدرجة الحرارة المطلقة بالكلفن."},
+{q:"قيمة الانبعاثية ε للجسم الأسود هي:",o:["0","0.5","1","لا نهائية"],a:2,exp:"الجسم الأسود باعث مثالي ε = 1، والعاكس المثالي ε = 0، والأجسام الحقيقية بينهما."},
+{q:"حسب قانون كيرشوف، عند نفس درجة الحرارة والطول الموجي:",o:["ε = ρ","ε = α","α = τ","ρ = 1"],a:1,exp:"كيرشوف: الانبعاثية تساوي الامتصاصية (ε = α)."},
+{q:"انتقال الحرارة عبر الفراغ يتم بـ:",o:["التوصيل فقط","الحمل فقط","الإشعاع فقط","لا يمكن انتقالها"],a:2,exp:"الفراغ لا يوصل ولا يحمل؛ الإشعاع هو النمط الوحيد وهو الأسرع (بسرعة الضوء)."},
+{q:"عند وصول وسطين إلى نفس درجة الحرارة فإن انتقال الحرارة بينهما:",o:["يستمر بمعدل أقل","يتوقف","يزداد","ينعكس اتجاهه"],a:1,exp:"عند الاتزان الحراري لا فرق حرارة، فيتوقف الانتقال."},
+{q:"في مائع ساكن (بدون حركة كلية) تكون آليات الانتقال الممكنة:",o:["الحمل فقط","التوصيل والإشعاع المحتمل","الإشعاع فقط","الحمل والإشعاع"],a:1,exp:"بدون حركة مائع لا يوجد حمل؛ يبقى التوصيل داخل المائع والإشعاع من الأسطح."},
+{q:"معادلة حفظ الطاقة لحجم التحكم هي:",o:["Ė<sub>in</sub>+Ė<sub>gen</sub>−Ė<sub>out</sub> = Ė<sub>st</sub>","Ė<sub>in</sub> = Ė<sub>out</sub> دائمًا","Ė<sub>gen</sub> = Ė<sub>st</sub>","Ė<sub>out</sub> = Ė<sub>gen</sub>"],a:0,exp:"الداخلة + المولدة − الخارجة = المخزنة؛ وفي الحالة المستقرة Ė<sub>st</sub> = 0."}
+]
+},
+/* ---------------- المحاضرة 2 ---------------- */
+{
+title:"التوصيل الحراري والمقاومات الحرارية",
+en:"Lecture 2 — Heat Conduction Equation & Thermal Resistances",
+tags:["الحالة المستقرة","المقاومة الحرارية","الجدران المركبة","نصف قطر العزل الحرج","توليد الحرارة"],
+theory:[
+{t:"المستقر مقابل المتغيّر (Steady vs Transient)",
+ en:"Steady: temperature at any point does not change with time (∂T/∂t = 0). Transient: temperature varies with both position and time. Problems may be 1-D, 2-D or 3-D.",
+ ar:"في الحالة المستقرة لا تتغير درجة أي نقطة مع الزمن، أما غير المستقرة فتتغير مع المكان والزمن معًا. أبسط الحالات هي أحادية البعد مثل جدار كبير أو أسطوانة طويلة.",
+ tip:"أشهر الهندسات: الجدار المستوي (إحداثيات مستقيمة)، جدار الأنبوب (أسطوانية)، القشرة الكروية (كروية)."},
+{t:"مفهوم المقاومة الحرارية",
+ en:"Analogy with electrical circuits: heat rate ↔ current, temperature difference ↔ voltage, thermal resistance ↔ electrical resistance.<br>Plane wall: R<sub>cond</sub> = L/(kA). Surface convection: R<sub>conv</sub> = 1/(hA).",
+ ar:"نعالج انتقال الحرارة كدائرة كهربائية: الحرارة هي التيار، وفرق الحرارة هو الجهد، والمقاومات هي العوائق. المقاومات في الترتيب تُجمع جمعًا مباشرًا.",
+ f:"R_wall = L/(kA)    R_conv = 1/(hA)    R_sph = (r_o−r_i)/(4πk·r_o·r_i)"},
+{t:"مقاومة الطبقة الأسطوانية والكروية",
+ en:"Hollow cylinder: R = ln(r<sub>o</sub>/r<sub>i</sub>)/(2πkL). Hollow sphere: R = (r<sub>o</sub>−r<sub>i</sub>)/(4πk·r<sub>o</sub>·r<sub>i</sub>).",
+ ar:"للأنبوب: المقاومة تعتمد على اللوغاريتم لنسبة نصفي القطر. للكرة: تعتمد على فرق النصفيْن مضروبًا في حاصل ضربهما. المساحة تتغير مع نصف القطر لذلك تختلف الصيغة عن الجدار المستوي.",
+ f:"R_cyl = ln(r_o/r_i)/(2πkL)"},
+{t:"عندما h → ∞",
+ en:"If the convection coefficient is very large, R<sub>conv</sub> → 0 and T<sub>s</sub> ≈ T<sub>∞</sub>. This occurs practically at boiling and condensation surfaces.",
+ ar:"إذا كان معامل الحمل كبيرًا جدًا (غليان أو تكثيف)، تصبح مقاومة الحمل شبه معدومة وتقترب حرارة السطح من حرارة المائع."},
+{t:"الجدران متعددة الطبقات ومعامل الانتقال الكلي U",
+ en:"Resistances add in series: R<sub>tot</sub> = 1/(h₁A) + L_A/(k_A A) + ... + 1/(h₂A). q = (T<sub>∞,1</sub>−T<sub>∞,2</sub>)/R<sub>tot</sub> = U·A·ΔT, with U = 1/(R<sub>tot</sub>·A).",
+ ar:"في الجدار المركب تُجمع مقاومات كل طبقة على التوالي، ويُحسب معدل الحرارة بقسمة فرق الحرارة الكلي على المقاومة الكلية. معامل U هو مقلوب جداء المقاومة في المساحة.",
+ tip:"يمكن إيجاد حرارة أي واجهة بعد حساب q: مثلًا T₂ = T<sub>∞,1</sub> − q·R₁."},
+{t:"مقاومة التلامس الحراري",
+ en:"R<sub>t,c</sub>: resistance at the interface of two contacting solids caused by surface roughness and trapped air pockets. It depends on roughness, material, temperature, pressure and interfacial fluid.",
+ ar:"بسبب خشونة الأسطح توجد فجوات هواء دقيقة عند التلامس تمنع مرور الحرارة. تكون مؤثرة جدًا في المعادن جيدة التوصيل، ويمكن إهمالها في العوازل.",
+ tip:"طرق تقليلها: زيادة ضغط التلامس — شحم حراري (سيليكون) — رقائق معدنية لينة (قصدير، نحاس، ألومنيوم) — استبدال الهواء بغاز أفضل توصيلًا (هيليوم/هيدروجين)."},
+{t:"نصف قطر العزل الحرج للأسطوانة والكرة",
+ en:"Cylinder: r<sub>cr</sub> = k/h. Sphere: r<sub>cr</sub> = 2k/h. If r<sub>2</sub> &lt; r<sub>cr</sub>: adding insulation <b>increases</b> heat loss; at r<sub>cr</sub> it is maximum; beyond it, heat loss decreases.",
+ ar:"في الأسطوانة والكرة، إضافة عازل تزيد مقاومة التوصيل لكنها أيضًا تزيد المساحة الخارجية للحمل، والأثران متعارضان. إذا كان نصف القطر أقل من الحرج، فإن إضافة العازل <b>تزيد</b> فقد الحرارة بدلًا من تقليله! أما الجدار المستوي فمساحته ثابتة، لذا العزل يقلل الفقد دائمًا.",
+ f:"r_cr,cyl = k/h       r_cr,sph = 2k/h"},
+{t:"توليد الحرارة في الأجسام الصلبة",
+ en:"Heat generation is a <b>volumetric</b> phenomenon (q̇ [W/m³]) — examples: electrical resistance heating I²R, nuclear fuel elements, exothermic reactions.",
+ ar:"توليد الحرارة ظاهرة حجمية تُقاس بواط لكل متر مكعب. أمثلتها: التسخين الكهربائي، وقود المفاعلات النووية، التفاعلات الطاردة للحرارة.",
+ f:"Ė_gen = I²R_e    →    q̇ = I²R_e / V   [W/m³]"},
+{t:"جدار مستوٍ مع توليد حراري (حدود متماثلة)",
+ en:"T(x) = T<sub>s</sub> + (q̇/2k)(L² − x²). Maximum temperature at the mid-plane: T<sub>max</sub> = T<sub>s</sub> + q̇L²/(2k). Surface temperature from balance: q̇(AL) = hA(T<sub>s</sub>−T<sub>∞</sub>).",
+ ar:"التوزيع قطع مكافئ متماثل، وأعظم درجة حرارة عند منتصف الجدار. حرارة السطح تُوجد من موازنة: الحرارة المولّدة = الحرارة المفقودة بالحمل.",
+ f:"T_max = T_s + q̇L²/(2k)"},
+{t:"أسطوانة مصمتة وكرة مصمتة مع توليد حراري",
+ en:"Solid cylinder: T<sub>max</sub> = T<sub>s</sub> + q̇r<sub>o</sub>²/(4k) at the centerline.<br>Solid sphere: T<sub>max</sub> = T<sub>s</sub> + q̇r<sub>o</sub>²/(6k) at the center.",
+ ar:"أعظم حرارة تكون في المركز دائمًا للتوزيع المتماثل. لاحظ المقامات: جدار 2، أسطوانة 4، كرة 6.",
+ f:"T_max,cyl = T_s + q̇r_o²/(4k)    T_max,sph = T_s + q̇r_o²/(6k)"}
+],
+quiz:[
+{q:"الحالة المستقرة (Steady state) تعني:",o:["الحرارة ثابتة في كل المكان","درجة حرارة أي نقطة لا تتغير مع الزمن ∂T/∂t = 0","لا يوجد انتقال حرارة","درجة الحرارة تتغير خطيًا مع الزمن"],a:1,exp:"المستقر: ثبات الحرارة عند كل نقطة مع الزمن، حتى لو اختلفت الحرارة من نقطة لأخرى."},
+{q:"مقاومة التوصيل لجدار مستوٍ سمكه L ومساحته A:",o:["kA/L","L/(kA)","hA","1/(hA)"],a:1,exp:"R<sub>cond</sub> = L/(kA)؛ تزيد مع السمك وتقل مع المساحة والموصلية."},
+{q:"مقاومة الحمل عند سطح ما تساوي:",o:["L/(kA)","1/(hA)","hA","kA/L"],a:1,exp:"R<sub>conv</sub> = 1/(hA)؛ كلما زاد h قلّت المقاومة."},
+{q:"في الجدران متعددة الطبقات تُجمع المقاومات:",o:["على التوازي","على التوالي (الجمع المباشر)","بأخذ المتوسط","بالضرب"],a:1,exp:"نفس الحرارة تمر عبر كل الطبقات، فالمقاومات تُجمع جمعًا مباشرًا."},
+{q:"معامل الانتقال الكلي U يرتبط بالمقاومة الكلية بـ:",o:["U = R<sub>tot</sub>·A","U = 1/(R<sub>tot</sub>·A)","U = R<sub>tot</sub>/A","U = A/R<sub>tot</sub>"],a:1,exp:"UA = 1/R<sub>tot</sub> ومنها q = UA·ΔT."},
+{q:"مقاومة التلامس الحراري تنشأ أساسًا بسبب:",o:["الطلاء السطحي","خشونة الأسطح وفجوات الهواء المحصورة","ارتفاع الضغط","سمك الطبقات"],a:1,exp:"الفراغات الهوائية الدقيقة بين السطحين الخشنين تعمل كعازل حراري."},
+{q:"أي مما يلي يقلل مقاومة التلامس الحراري؟",o:["تقليل ضغط التلامس","وضع شحم حراري (سيليكون)","استخدام أسطح خشنة","إضافة عازل بلاستيكي"],a:1,exp:"الشحم الحراري يملأ الفراغات، وكذلك الرقائق المعدنية اللينة وزيادة الضغط واستبدال الهواء بهيليوم."},
+{q:"مقاومة التلامس تكون مؤثرة وقد تسيطر على الانتقال في:",o:["العوازل","الموصلات الجيدة كالمعادن","الغازات","السوائل فقط"],a:1,exp:"في المعادن مقاومة التوصيل صغيرة جدًا فتصبح مقاومة التلامس هي المهيمنة."},
+{q:"نصف قطر العزل الحرج للأسطوانة يساوي:",o:["2k/h","k/h","h/k","k·h"],a:1,exp:"للأسطوانة r<sub>cr</sub> = k/h؛ وللكرة r<sub>cr</sub> = 2k/h."},
+{q:"عند إضافة عازل لسلك نصف قطره أقل من الحرج فإن فقد الحرارة:",o:["يقل دائمًا","يزداد حتى يصل الحرج ثم يقل","لا يتغير","يصبح صفرًا"],a:1,exp:"لأن زيادة مساحة الحمل الخارجي تتغلب على زيادة مقاومة التوصيل، حتى نصل نصف القطر الحرج حيث الفقد أعظمي."},
+{q:"لجدار مستوٍ كبير، إضافة العزل:",o:["قد تزيد الفقد","تقلل الفقد دائمًا","لا تؤثر","تضاعف الفقد"],a:1,exp:"المساحة ثابتة، فإضافة العازل تزيد المقاومة فقط → يقل الفقد دائمًا."},
+{q:"وحدة معدل توليد الحرارة الحجمي q̇ هي:",o:["W","W/m","W/m²","W/m³"],a:3,exp:"التوليد ظاهرة حجمية: واط لكل متر مكعب."},
+{q:"مصدر توليد الحرارة بالتسخين الكهربائي (تأثير جول) هو:",o:["I·V","I²R<sub>e</sub>","V²/R","كل ما سبق صحيح"],a:3,exp:"القدرة الكهربائية = I²R = IV = V²/R، كلها صيغ متكافئة."},
+{q:"في جدار مستوٍ بتوليد حراري موزع بانتظام وحدود متماثلة، تكون أعظم درجة حرارة عند:",o:["السطحين","منتصف الجدار (المستوى الأوسط)","ربع السُمك","لا يوجد حد أقصى"],a:1,exp:"التوزيع متماثل قطع مكافئ؛ القمة عند المنتصف حيث الميل (التدرج) صفر."},
+{q:"T<sub>max</sub> في أسطوانة مصمتة بتوليد حراري منتظم تساوي:",o:["T<sub>s</sub> + q̇r²<sub>o</sub>/(2k)","T<sub>s</sub> + q̇r²<sub>o</sub>/(4k)","T<sub>s</sub> + q̇r²<sub>o</sub>/(6k)","T<sub>s</sub> + q̇r²<sub>o</sub>/k"],a:1,exp:"للأسطوانة المقام 4؛ للجدار 2؛ للكرة 6."},
+{q:"في أسطوانة مجوفة بحدود متماثلة مع توليد حراري، يمر نصف الحرارة المولّدة عبر:",o:["السطح الداخلي فقط","السطح الخارجي فقط","كل سطح يمر بنصف الحرارة","لا يمكن تحديده"],a:2,exp:"للتماثل، الحرارة المولّدة تنقسم بالتساوي نحو السطحين."},
+{q:"مقاومة التوصيل لطبقة أسطوانية مجوفة تساوي:",o:["ln(r<sub>o</sub>/r<sub>i</sub>)/(2πkL)","2πkL/ln(r<sub>o</sub>/r<sub>i</sub>)","(r<sub>o</sub>−r<sub>i</sub>)/(kA)","L/(kA)"],a:0,exp:"المساحة تتغير مع نصف القطر فتظهر دالة اللوغاريتم في الصيغة."},
+{q:"مقاومة القشرة الكروية للتوصيل تساوي:",o:["(r<sub>o</sub>−r<sub>i</sub>)/(4πk·r<sub>o</sub>·r<sub>i</sub>)","4πk·r<sub>o</sub>·r<sub>i</sub>/(r<sub>o</sub>−r<sub>i</sub>)","ln(r<sub>o</sub>/r<sub>i</sub>)/(4πk)","(r<sub>o</sub>+r<sub>i</sub>)/(4πk)"],a:0,exp:"صيغة الكرة: فرق النصفيْن على 4πk مضروبًا في حاصل ضربهما."},
+{q:"إذا كان h كبيرًا جدًا (غليان/تكثيف) فإن:",o:["R<sub>conv</sub> → ∞","R<sub>conv</sub> → 0 و T<sub>s</sub> ≈ T<sub>∞</sub>","T<sub>s</sub> = 0","لا يتأثر الانتقال"],a:1,exp:"مقاومة الحمل = 1/hA فتصبح شبه صفرية، ويصبح السطح عند حرارة المائع تقريبًا."}
+]
+},
+/* ---------------- المحاضرة 3 ---------------- */
+{
+title:"الأسطح الممتدة (الزعانف)",
+en:"Lecture 3 — Extended Surfaces (Fins)",
+tags:["الزعانف","معامل الزعنفة m","الكفاءة والفاعلية","الطول الأمثل"],
+theory:[
+{t:"لماذا نستخدم الزعانف؟",
+ en:"When T<sub>s</sub> and T<sub>∞</sub> are fixed, heat transfer can be increased by raising h (fan/pump) or by increasing the surface area A<sub>s</sub> using fins of highly conductive material (Al, Cu) — fins are preferred when h is low (e.g. air cooling).",
+ ar:"مع ثبات حرارتي السطح والمائع، نزيد انتقال الحرارة برفع معامل الحمل (مروحة/مضخة) أو بزيادة المساحة باستخدام زعانف. الزعانف مفيدة خصوصًا عندما يكون h صغيرًا كما في التبريد بالهواء.",
+ tip:"تطبيقات: رؤوس محركات الدراجات والسيارات، المبادلات الحرارية، الراديترات، المكثفات والمبخرات، الإلكترونيات."},
+{t:"معادلة الزعنفة وفرضياتها",
+ en:"Assumptions: 1-D steady conduction, constant k, uniform A<sub>c</sub> and h, negligible radiation and generation, thin fin.<br>Fin parameter: m = √(hP/kA<sub>c</sub>).",
+ ar:"نفترض توصيلًا أحادي البعد مستقرًا، موصليه ثابتة، ومعامل حمل منتظم، وإهمال الإشعاع والتوليد. المعامل m يحدد مدى سرعة انخفاض الحرارة على طول الزعنفة.",
+ f:"m = √(hP / kA_c)     θ = T − T_∞"},
+{t:"حالات طرف الزعنفة الأربع",
+ en:"Case A — Real fin with convection at tip (h finite).<br>Case B — Insulated tip: q<sub>f</sub> = M·tanh(mL).<br>Case C — Prescribed tip temperature.<br>Case D — Very long fin (mL ≥ ~5): θ = θ<sub>b</sub>e<sup>−mx</sup>, q<sub>f</sub> = M = √(hPkA<sub>c</sub>)θ<sub>b</sub>.",
+ ar:"أربع حالات حسب الطرف: حمل حراري حقيقي، طرف معزول (الأكثر استخدامًا)، حرارة طرف معلومة، وزعنفة طويلة جدًا تبرد تدريجيًا حتى حرارة المائع.",
+ f:"M = √(h·P·k·A_c)·θ_b      q_fin,insulated = M·tanh(mL)"},
+{t:"كفاءة الزعنفة η<sub>f</sub>",
+ en:"Ratio of actual fin heat transfer to the maximum possible if the entire fin were at base temperature: η<sub>f</sub> = q<sub>f</sub>/(h·A<sub>f</sub>·θ<sub>b</sub>). Always η<sub>f</sub> ≤ 1.",
+ ar:"تقارن الحرارة الفعلية للزعنفة بالحرارة النظرية لو كانت الزعنفة كلها عند حرارة القاعدة. قيمتها دائمًا أقل من 1 لأن حرارة الزعنفة تنخفض كلما ابتعدنا عن القاعدة.",
+ f:"η_f = q_f / (h·A_f·θ_b)"},
+{t:"فاعلية الزعنفة ε<sub>f</sub>",
+ en:"Ratio of heat transfer with the fin to heat transfer without it: ε<sub>f</sub> = q<sub>f</sub>/(h·A<sub>c,b</sub>·θ<sub>b</sub>). Fin use is justified when ε<sub>f</sub> ≥ 2.",
+ ar:"تقارن السطح <b>مع</b> الزعنفة بالسطح <b>بدونها</b>. الزعنفة مجدية اقتصاديًا فقط إذا ضاعفت الحرارة مرتين على الأقل (ε ≥ 2).",
+ tip:"الفاعلية كبيرة عندما تكون الزعانف رقيقة وطويلة من معدن جيد التوصيل، وفي مواضع الحمل المنخفض (الغازات)."},
+{t:"الكفاءة الكلية لسطح مزعنف η<sub>o</sub>",
+ en:"η<sub>o</sub> = 1 − (N·A<sub>f</sub>/A<sub>T</sub>)(1 − η<sub>f</sub>), where A<sub>T</sub> = N·A<sub>f</sub> + A<sub>uf</sub> (fins + unfinned base). q<sub>total</sub> = η<sub>o</sub>·h·A<sub>T</sub>·θ<sub>b</sub>.",
+ ar:"لحزمة زعانف نأخذ في الاعتبار أن مساحة القاعدة المكشوفة تعمل بكفاءة 100% بينما الزعانف بكفاءتها η<sub>f</sub>؛ نحصل على الكفاءة الكلية التي تُستخدم في حساب الحرارة الكلية.",
+ f:"η_o = 1 − (N·A_f/A_T)(1 − η_f)"},
+{t:"الطول المناسب للزعنفة",
+ en:"An extra-long fin wastes material, adds weight/cost and may suppress fluid motion, while the tip region contributes almost no heat (θ→0). mL ≈ 1 is a good compromise; mL ≥ ~2.65 (≈5) behaves as an infinitely long fin.",
+ ar:"إطالة الزعنفة بعد حد معين غير مفيدة؛ لأن طرفها يصل لحرارة المائع فلا يضيف شيئًا، بينما يضيف وزنًا وتكلفة. القاعدة العملية: mL ≈ 1 حل وسط جيد، و mL = 5 تُعتبر طويلة لا نهائيًا.",
+ tip:"مقارنة الحرارة: q<sub>finite</sub>/q<sub>infinite</sub> = tanh(mL). عند mL=1 تكون ≈ 76%، وعند mL≈2.65 تصل 99%."}
+],
+quiz:[
+{q:"الغرض الأساسي من الزعانف هو:",o:["رفع معامل الحمل h","زيادة المساحة السطحية المتاحة للحمل والإشعاع","تقليل الموصلية","زيادة سمك الجدار"],a:1,exp:"الزعانف تزيد مساحة السطح المعرض للمائع، خاصة عندما يكون h صغيرًا (هواء)."},
+{q:"تكون الزعانف أكثر فائدة عندما:",o:["معامل الحمل كبير جدًا (غليان)","معامل الحمل صغيرًا كما في تبريد الغازات","المائع ساكن تمامًا","لا يوجد فرق حرارة"],a:1,exp:"عند انخفاض الحاجة للمساحة الإضافية تكون أكبر، لذا توضع زعانف في جهة الغاز عادةً."},
+{t:"",q:"المعامل م (m) للزعنفة المنتظمة المقطع يساوي:",o:["√(kA<sub>c</sub>/hP)","√(hP/kA<sub>c</sub>)","hP/kA<sub>c</sub>","√(h/k)"],a:1,exp:"m = √(hP/kA<sub>c</sub>) — يزيد مع الحمل والمحيط ويقل مع الموصلية والمساحة."},
+{q:"في الزعنفة ذات الطرف المعزول حراريًا تكون حرارة الزعنفة:",o:["M","M·tanh(mL)","M·coth(mL)","صفرًا"],a:1,exp:"الحالة B الشهيرة: q<sub>f</sub> = M·tanh(mL) مع شرط الطرف العازل."},
+{q:"في الزعنفة الطويلة جدًا (mL كبيرة) فإن توزيع الحرارة:",o:["خطي","قطع مكافئ","أسّي θ = θ<sub>b</sub>e<sup>−mx</sup>","ثابت"],a:2,exp:"الحالة D: تتلاشى الزيادة مع المسافة أُسّيًا، وq<sub>f</sub> = M."},
+{q:"كفاءة الزعنفة η<sub>f</sub> هي نسبة الحرارة الفعلية إلى:",o:["الحرارة بدون زعنفة","الحرارة لو كان كل سطح الزعنفة عند حرارة القاعدة","حرارة القاعدة فقط","لا شيء مما سبق"],a:1,exp:"η<sub>f</sub> = q<sub>f</sub>/(hA<sub>f</sub>θ<sub>b</sub>) وتقارن بالحالة المثالية (كل الزعنفة بحرارة القاعدة)."},
+{q:"فاعلية الزعنفة ε<sub>f</sub> تقارن حرارة الزعنفة بـ:",o:["حرارة الزعنفة المثالية","حرارة مساحة القاعدة بدون زعنفة","حرارة الإشعاع","حرارة التوصيل"],a:1,exp:"ε<sub>f</sub> = q<sub>f</sub>/(h·A<sub>c,b</sub>·θ<sub>b</sub>) — السطح مع الزعنفة مقابل السطح الأملس."},
+{q:"الحد الأدنى المقبول لفاعلية الزعنفة كي تكون مجدية اقتصاديًا:",o:["0.5","1","2","10"],a:2,exp:"القاعدة: ε<sub>f</sub> ≥ 2 أي تضاعف الحرارة مرتين على الأقل لتبرير التكلفة."},
+{q:"الطول الأمثل عمليًا للزعنفة يقابل تقريبًا:",o:["mL = 0.1","mL ≈ 1","mL = 10","mL → ∞"],a:1,exp:"mL≈1 حل وسط جيد بين الأداء والحجم؛ بينما mL≈5 يعادل زعنفة لا نهائية."},
+{q:"لإطالة زعنفة بعد حد معين يترتب عليه:",o:["زيادة كبيرة في الحرارة","هدر مادة ووزن وتكلفة مع فائدة شبه معدومة","تحسن الكفاءة دائمًا","توقف انتقال الحرارة"],a:1,exp:"طرف الزعنفة يصل لحرارة المائع فلا يساهم بشيء، بل قد يعيق حركة المائع فيقلل h."},
+{q:"نسبة حرارة زعنفة محدودة إلى زعنفة لا نهائية تحت نفس الظروف تساوي:",o:["mL","tanh(mL)","cosh(mL)","1/(mL)"],a:1,exp:"q<sub>fin</sub>/q<sub>long</sub> = tanh(mL)، وعند mL=5 تكون ≈ 1 (99.99%)."},
+{q:"أفضل مواد تصنيع الزعانف:",o:["البلاستيك","الخشب","النحاس والألومنيوم (موصلية عالية)","الزجاج"],a:2,exp:"المطلوب موصلية عالية حتى تنتقل الحرارة لطرف الزعنفة دون هبوط كبير."},
+{q:"الكفاءة الكلية لسطح مزعنف تُعطى بـ:",o:["η<sub>o</sub> = 1 − (NA<sub>f</sub>/A<sub>T</sub>)(1 − η<sub>f</sub>)","η<sub>o</sub> = η<sub>f</sub>/N","η<sub>o</sub> = 1 + η<sub>f</sub>","η<sub>o</sub> = N·η<sub>f</sub>"],a:0,exp:"تدمج كفاءة الزعانف مع مساحة القاعدة المكشوفة في كفاءة واحدة للسطح الكامل."},
+{q:"الطول المصحح للزعنفة المستطيلة (للطرف العازل) هو:",o:["L<sub>c</sub> = L + t/2","L<sub>c</sub> = L − t","L<sub>c</sub> = 2L","L<sub>c</sub> = L + D/4"],a:0,exp:"للزعنفة المستطيلة L<sub>c</sub> = L + t/2؛ ولزعنفة الإبرة (دائرية) L<sub>c</sub> = L + D/4."},
+{q:"حرارة سطح مزعنف بعدد N من الزعانف تساوي:",o:["N·q<sub>f</sub>","q<sub>uf</sub> + N·q<sub>f</sub>","q<sub>uf</sub> − N·q<sub>f</sub>","N·q<sub>uf</sub>"],a:1,exp:"الحرارة الكلية = حرارة الجزء المكشوف من القاعدة + مجموع حرارة الزعانف."}
+]
+},
+/* ---------------- المحاضرة 4 ---------------- */
+{
+title:"التوصيل الحراري المتغيّر مع الزمن",
+en:"Lecture 4 — Transient Heat Conduction",
+tags:["طريقة السعة المركزة","عدد بيوت","عدد فورييه","مخططات هايزلر"],
+theory:[
+{t:"ما هو الانتقال المتغيّر (العابر)؟",
+ en:"A process in which temperature varies with both location and time: T = f(position, t). Examples: cooling/heating food, ice freezing, heating an iron or engine, casting, day-night building heat flow.",
+ ar:"عملية تتغير فيها الحرارة مع المكان والزمن معًا حتى الوصول للحالة المستقرة. أمثلة: تسخين المكواة، تبريد طعام، تجميد مكعبات الثلج، تسخين محرك السيارة، عمليات السباكة.",
+ f:"∂²T/∂x² = (1/α)·(∂T/∂t)"},
+{t:"طريقة السعة المركزة (Lumped Capacitance)",
+ en:"Assumes the solid temperature is uniform at any instant (T = f(t) only), i.e. internal conduction resistance is negligible. Valid when <b>Bi &lt; 0.1</b>.",
+ ar:"نفترض أن حرارة الجسم منتظمة تمامًا في كل أجزائه وتتغير مع الزمن فقط. تصح هذه الفرضية عندما يكون عدد بيوت أقل من 0.1.",
+ f:"(T(t)−T_∞)/(T_i−T_∞) = exp(−t/τ)    τ = ρVc_p/(hA_s)"},
+{t:"عدد بيوت Bi — المعنى الطبيعي",
+ en:"Bi = hL<sub>c</sub>/k = (internal conduction resistance)/(surface convection resistance). L<sub>c</sub> = V/A<sub>s</sub>. If Bi &lt; 0.1, temperature gradients inside the body are negligible.",
+ ar:"نسبة المقاومة الداخلية للتوصيل إلى المقاومة الخارجية للحمل. إذا كانت صغيرة (أقل من 0.1) فالتوصيل داخل الجسم سريع جدًا فلا تنشأ فروق حرارة داخلية، وتصح طريقة السعة المركزة.",
+ tip:"حائط سمكه 2L → L<sub>c</sub> = L؛ أسطوانة نصف قطرها r<sub>o</sub> → r<sub>o</sub>/2؛ كرة → r<sub>o</sub>/3؛ مكعب ضلعه a → a/6."},
+{t:"عدد فورييه Fo — الزمن اللابُعدي",
+ en:"Fo = α·t/L<sub>c</sub>². It is a dimensionless time measuring how far heat has diffused relative to the body size.",
+ ar:"زمن لا بعدي يربط سرعة انتشار الحرارة في المادة بالزمن المنقضي وحجم الجسم. كل زم
